@@ -82,6 +82,19 @@ The pipeline is orchestrated via Databricks Workflows
 **Unity Catalog & Managed Tables**
 All tables are organized under the Unity Catalog namespace: workspace.project (Catalog: workspace, Schema: project). The project contains 7 managed Delta tables across the Medallion architecture:
 
+├── bronze_bancassurance
+
+├── bronze_web_aggregater
+
+├── bronze_agency_portal
+
+├── silver_bancassurance
+
+├── silver_web_aggregato
+
+├── silver_agency_portal
+
+└── gold_premium  
 
 **Volumes & Storage Locations Details**
 Data persistence, source files, and streaming checkpoints are handled using Databricks Unity Catalog Volumes backed by cloud object storage (s3://...):
