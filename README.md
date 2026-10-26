@@ -29,12 +29,15 @@ workspace.project.bronze_web_aggregater
 workspace.project.bronze_agency_portal
 
 **3.2 Silver Layer (silver layer.ipynb) — Cleansing, Flattening & Quality Gating**
+
 **Objective:** Cleanse, deduplicate, normalize, flatten semi-structured structures, and apply data quality checks.
 
 **Key Technical Highlights:**
 
 **String Normalization & Type Casting:** Applied trim(), upper(), regexp_replace(), and safe casting (try_cast()) to map string fields into strict decimal (decimal(20,2)), date, and timestamp types.
+
 **Semi-Structured JSON Flattening:** Because web aggregator data arrived as multiline JSON strings rather than native struct types, native Databricks functions parse_json() (converting to VARIANT) and variant_get() with JSONPath expressions (e.g., $.policy_number, $.premium.base_amount) were used to extract nested customer, policy, and channel metadata efficiently without custom UDF overhead.
+
 **Automated Data Quality Circuit Breaker (premium_checkpoint):** Evaluated row-level financial math to ensure GST was correctly calculated (18% of base premium). Tagged rows as:
 
 "P" (Pass: Valid GST calculation)
@@ -44,20 +47,26 @@ workspace.project.bronze_agency_portal
 **Outputs:** Conformed Silver tables (silver_bancassurance, silver_agency_portal, silver_web_aggregator) with isolated stateful checkpoints.
 
 **3.3 Gold Layer (gold layer.ipynb) — Unification & Standardization**
+
 **Objective:** Curate an analytics-ready, unified dataset by filtering out invalid rows and harmonizing schemas across disparate channels.
 
 **Key Technical Highlights:**
 
 **Quality Filtering:** Filtered incoming streams to retain strictly validated rows (premium_checkpoint == "P").
+
 **Policy ID Mapping:** Standardized disparate channel product codes (e.g., parsing agency policy numbers using split(policy_number, "-")) into unified ICICI-prefixed master product IDs (ICICI-MOTOR-GENERAL, ICICI-TERM-LIFE, ICICI-HEALTH-GENERAL, ICICI-TRAVEL-GLOBAL).
+
 **Schema-Aligned Union:** Combined all three channels into a uniform schema via unionByName(), appending an insurance_platform metadata flag.
+
 **Target Table Write:** Loaded data into workspace.project.gold_premium (total 290 conformed rows) using micro-batch append streaming
 
 **4. Orchestration & Job Management**
 The pipeline is orchestrated via Databricks Workflows
 
 **Sequential Task DAG:** bronze --> silver --> gold with strict ALL_SUCCESS dependencies.
+
 **Triggers:** Configured with a daily cron schedule (21 0 2 * * ? / 2:00 AM IST) alongside automated table-update triggers that fire downstream tasks as soon as upstream tables refresh.
+
 **Reliability:** Built with max-concurrent run control, execution queues, and automated failure email notifications.
 
 **5. Key Engineering Challenges & Solutions**
