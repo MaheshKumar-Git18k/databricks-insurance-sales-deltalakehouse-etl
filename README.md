@@ -63,9 +63,13 @@ The pipeline is orchestrated via Databricks Workflows
 **5. Key Engineering Challenges & Solutions**
 
 **Heterogeneous Data Formats:** Handled structured CSVs alongside multiline nested JSON files by configuring dedicated Auto Loader parameters per source channel.
+
 **Nested Semi-Structured JSON Extraction:** Overcame the limitation of JSON string payloads by leveraging Databricks-native parse_json() and variant_get() to perform safe, high-performance schema extraction without custom UDF overhead.
+
 **Data Quality Assurance:** Implemented programmatic circuit-breakers (premium_checkpoint) to catch calculation anomalies and tax discrepancies upstream, ensuring only clean data entered executive reporting layers.
+
 **Stateful Incremental Processing:** Avoided full table scans by combining structured streaming with stateful checkpoint directories (/Volumes/workspace/project/) and .trigger(availableNow=True) batch semantics.
+
 
 **Directory & Folder Structure**
 
